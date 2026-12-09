@@ -321,7 +321,7 @@ hosts:
     iac: vm-iac/logseq-lxc/
     plan: vm-iac/logseq-lxc/RUNBOOK.md
     data: "~hermes/logseq/graphs — synced copy of the operator's Logseq DB graph (Logseq cloud
-           is the source of truth). Hourly CLI snapshots x72 on-box + nightly vzdump (vmid 810
+           is the source of truth). CLI snapshots on-box (auto 12h hourly + 2d 8-hourly, prewrite 12h, manual 24h, low-disk guard) + nightly vzdump (vmid 810
            added to nightly-guests 2026-10-27)."
     traps:
       - "CLI is extracted from the DESKTOP release (app.asar); npm @logseq/cli is the old
