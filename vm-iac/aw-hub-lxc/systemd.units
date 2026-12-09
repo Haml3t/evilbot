@@ -1,0 +1,53 @@
+# Installed by the RUNBOOK into /etc/systemd/system/ on CT 820. One file per section.
+# syncthing@hermes.service is NOT here: the apt.syncthing.net package ships
+# /lib/systemd/system/syncthing@.service; just `systemctl enable --now syncthing@hermes`.
+
+### aw-server.service
+[Unit]
+Description=ActivityWatch server (aw-server-rust) - merged view of all devices
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=hermes
+Group=hermes
+Environment=HOME=/home/hermes
+# Bind address, port and [auth] api_key come from this file (mode 600, see RUNBOOK step 4).
+ExecStart=/usr/local/bin/aw-server-rust --config /home/hermes/.config/activitywatch/aw-server-rust/config.toml --no-legacy-import
+Restart=always
+RestartSec=10
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target
+
+### aw-sync-pull.service
+[Unit]
+Description=aw-sync pass: import every device's buckets from ~/ActivityWatchSync into aw-server
+Requires=aw-server.service
+After=aw-server.service
+
+[Service]
+Type=oneshot
+User=hermes
+Group=hermes
+Environment=HOME=/home/hermes
+Environment=AW_SYNC_DIR=/home/hermes/ActivityWatchSync
+# Bare `aw-sync sync` on purpose: it is the only mode that reads the 3-level
+# {hostname}/{device_id}/sync.db layout the phone and desktops write.
+# `aw-sync daemon` (even with [daemon] pull = true) and `sync --mode pull`
+# use the 2-level layout and never see those peers (aw-server-rust#682, open).
+ExecStart=/usr/local/bin/aw-sync --config /home/hermes/.config/activitywatch/aw-server-rust/config.toml sync
+TimeoutStartSec=30min
+
+### aw-sync-pull.timer
+[Unit]
+Description=Pull all devices into aw-server every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

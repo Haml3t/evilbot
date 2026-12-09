@@ -338,6 +338,39 @@ hosts:
       - "DHCP, not reserved on the router — same trap as hindsight."
       - "pool_id is ForceNew — never change it on the applied module."
 
+  aw-hub:
+    kind: lxc
+    vmid: 820
+    status: planned              # IaC + RUNBOOK merged; CT not yet created. Set ip and drop
+                                 # this key once `terraform apply` + bootstrap are done.
+    role: time-tracking-hub
+    ip: null                     # DHCP; fill in after apply and reserve on the router
+    addressing: dhcp
+    gateway: 192.168.0.1
+    unprivileged: true
+    ssh: { user: hermes, via: evilbot }
+    resources: { cores: 2, memory_mb: 1024, disk_gb: 16 }
+    services: [syncthing@hermes, aw-server, aw-sync-pull.timer]
+    endpoints:
+      http: "http://<aw-hub-ip>:5600"   # aw-server-rust REST; Bearer API key on all /api/* but /api/0/info
+    service_account: hermes      # standing sudo = restart aw-server/syncthing@hermes, start
+                                  # aw-sync-pull, install-aw <ver>; else hermes-grant
+    pool: hermesbots
+    proxmox_token: hermes-lxc@pve!lxc
+    iac: vm-iac/aw-hub-lxc/
+    plan: plans/aw-hub.md
+    data: "~hermes/.local/share/activitywatch/aw-server-rust/sqlite.db (merged -synced-from-
+           buckets) + ~hermes/ActivityWatchSync (Syncthing, receive-only). Devices are the origin;
+           nightly vzdump once 820 is added to nightly-guests."
+    traps:
+      - "aw-sync daemon / `sync --mode pull` never pull the 3-level {hostname}/{device_id}
+         layout the phone writes (aw-server-rust#682). The timer runs BARE `aw-sync sync`;
+         do not 'simplify' it to the daemon until #682 is fixed."
+      - "API key lives in ~hermes/.config/activitywatch/aw-server-rust/config.toml (600).
+         Never copy it into this repo."
+      - "DHCP, not reserved on the router until the operator does it — same trap as logseq."
+      - "pool_id is ForceNew — never change it on the applied module."
+
   # --- External / personal machines -------------------------------------
   # DELIBERATELY NOT ENUMERATED HERE. This repo is public and documents
   # infrastructure only; the operator's personal desktop and laptops are not
