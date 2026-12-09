@@ -28,7 +28,7 @@ cloud sync (db-sync). No listening ports. Hermes has full read/write access by d
 | `/usr/local/bin/logseq` | wrapper |
 | `/usr/local/sbin/install-logseq-cli` | installer/upgrader (`install-logseq-cli.sh`) |
 | `/usr/local/bin/logseq-sync-loop` | keeps `sync start` alive (`logseq-sync.service`) |
-| `/usr/local/bin/logseq-backup` | hourly snapshot, keep 72 (`logseq-backup.timer`) |
+| `/usr/local/bin/logseq-backup` | hourly snapshot (`logseq-backup.timer`) and pre-edit snapshot. Keeps auto 12h hourly + 8-hourly to 2d, prewrite 12h, other manual 24h. Prunes early with a WARNING if free space < 3x a snapshot (see script header) |
 | `~hermes/.config/logseq-sync.env` | `GRAPH=<name>` — which graph to sync |
 | `~hermes/logseq/` | CLI root: graphs, auth.json, kv-store.json, cli.edn |
 
