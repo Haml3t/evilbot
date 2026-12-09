@@ -81,6 +81,19 @@ If `sync start` times out and `~/logseq/graphs/$G/db-worker-node-*.log` shows
 **Gate (passed 2026-10-27):** `sync status` shows `ws-state: open` and `pending-local: 0`. A page written
 on CT 810 shows up on the desktop and the phone.
 
+## Disk
+
+Rootfs is 40G (`local-lvm:vm-810-disk-0`). Graph snapshots (`logseq-backup`) are the main consumer.
+
+- **2026-12-09: 20G -> 40G.** Around 04:20 UTC the 20G rootfs hit 99%. Graph snapshots (~220 MB each,
+  ~60 kept) took ~15G. Pre-edit backups and Logseq sync failed. Sync came back after a
+  `logseq-sync.service` restart and 5 old snapshots were removed. The operator then ran
+  `pct resize 810 rootfs +20G` on evilbot, and `disk_size_gb` here now matches that, so a plan shows no
+  disk drift. Snapshot retention was cut back in a separate change.
+- Grow it the same way: `pct resize 810 rootfs +<N>G` on evilbot (online, ext4 grows on its own), then
+  update `disk_size_gb` (variables.tf and the local tfvars) and `fleet/inventory.yaml`. Don't let
+  terraform do the grow, and never shrink: LXC rootfs can't shrink in place.
+
 ## Upgrades
 
 - CLI: upgrade only **after** the operator's desktop is on the new version (the sync protocol changes between betas).

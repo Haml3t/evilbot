@@ -37,7 +37,7 @@ variable "disk_storage" {
 variable "disk_size_gb" {
   description = "Root disk size in GB — OS + Node + graph + local graph backups"
   type        = number
-  default     = 12
+  default     = 40 # grown out of band 12 -> 20 -> 40 (`pct resize`, 2026-12-09); see RUNBOOK "Disk"
 }
 
 variable "template_file_id" {
