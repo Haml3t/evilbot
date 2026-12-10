@@ -1,0 +1,113 @@
+# Overrides merged (deep, key by key) into each bridge's freshly generated `config.yaml`
+# by apply-overrides.py. Everything not listed keeps the upstream default for that release.
+# Key names checked against docs.mau.fi/configs/mautrix-<bridge>/v26.11.yaml.
+#
+# Placeholders filled in by apply-overrides.py (a value that is exactly "@@PORT@@" or
+# "@@TG_API_ID@@" becomes an integer):
+#   @@PORT@@            per-bridge appservice port (table in RUNBOOK)
+#   @@NAME@@            bridge name (gmessages, signal, whatsapp, meta, telegram)
+#   @@DP_TOKEN@@        as_token of the receive-only `doublepuppet` registration
+#   @@TG_API_ID@@ / @@TG_API_HASH@@   operator's own app from my.telegram.org (telegram only)
+
+common:
+  homeserver:
+    address: http://127.0.0.1:8008
+    domain: msgbridge.internal
+    software: standard
+  appservice:
+    address: "http://127.0.0.1:@@PORT@@"
+    hostname: 127.0.0.1
+    port: "@@PORT@@"
+  database:
+    type: sqlite3-fk-wal
+    uri: "file:/var/lib/mautrix-@@NAME@@/bridge.db?_txlock=immediate"
+  bridge:
+    personal_filtering_spaces: true
+    # Only the one local account may use the bridge. No relay mode, no other users.
+    # (apply-overrides.py REPLACES this map and double_puppet instead of merging, so upstream example entries go.)
+    permissions:
+      "@owner:msgbridge.internal": admin
+    bridge_status_notices: errors
+    # Never delete Matrix history when a login drops: the archive must survive re-pairs.
+    cleanup_on_logout:
+      enabled: false
+  matrix:
+    federate_rooms: false
+    # Matrix read receipts / statuses are bridged back to the network. msgsync never sends
+    # receipts, so the other side only sees "read" when the operator reads on the phone.
+    delivery_receipts: false
+    message_status_events: false
+  provisioning:
+    # Login API for mautrix-manager and for Hermes-driven QR logins (RUNBOOK 'Pairing').
+    shared_secret: generate
+  double_puppet:
+    # Receive-only appservice registration whose namespace is @owner: each bridge posts the
+    # operator's own messages (sent from the phone) as @owner, so "who said it" is exact.
+    secrets:
+      msgbridge.internal: "as_token:@@DP_TOKEN@@"
+  backfill:
+    enabled: true
+    # Matrix can't insert history into an existing room, so the first pairing is the one chance
+    # to pull history. Set high; each network caps what it actually hands over.
+    max_initial_messages: 100000
+    max_catchup_messages: 5000
+    unread_hours_threshold: 720
+  encryption:
+    # End-to-bridge encryption off: loopback only, no other server ever sees these rooms, and
+    # msgsync stays a plain stdlib client. Data at rest is protected by the CT boundary.
+    allow: false
+  logging:
+    min_level: info
+    writers:
+      - type: stdout
+        format: json
+
+gmessages:
+  network:
+    # Chats created at login (default 25); each gets max_initial_messages fetched from the phone.
+    initial_chat_sync_count: 1000
+    device_meta:
+      os: Hermes archive
+      browser: OTHER
+      type: TABLET   # tablet slots don't fight with messages.google.com in a browser
+    aggressive_reconnect: false
+
+signal:
+  network:
+    device_name: Hermes archive
+
+whatsapp:
+  network:
+    os_name: Hermes archive
+    history_sync:
+      max_initial_conversations: -1
+      # 3 months (web default) -> 1 year; days_limit pushes further ("around 3 years" per upstream).
+      request_full_sync: true
+      full_sync_config:
+        days_limit: 3650
+    # Status updates (stories) are noise here.
+    enable_status_broadcast: false
+
+meta:
+  network:
+    # Ask for the encrypted-backup PIN at login and backfill encrypted Messenger history (v26.10+).
+    # Older non-E2EE history comes from the Facebook data download instead.
+    e2ee_backfill: true
+
+telegram:
+  network:
+    api_id: "@@TG_API_ID@@"
+    api_hash: "@@TG_API_HASH@@"
+    device_info:
+      device_model: Hermes archive
+    sync:
+      # Create every chat (defaults 15/100) so backfill covers the whole account.
+      create_limit: -1
+      update_limit: -1
+      login_sync_limit: 50
+      direct_chats: true
+    takeout:
+      # Telegram's data-export mode: the sanctioned way to read lots of history without
+      # flood-wait penalties. The phone shows a "data export request" to approve once.
+      dialog_sync: true
+      forward_backfill: true

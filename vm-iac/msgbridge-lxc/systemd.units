@@ -1,0 +1,74 @@
+### mautrix@.service
+[Unit]
+Description=mautrix-%i bridge (personal account -> local Matrix rooms)
+After=network-online.target tuwunel.service
+Wants=network-online.target
+Requires=tuwunel.service
+
+[Service]
+Type=exec
+User=mautrix-%i
+Group=mautrix-%i
+WorkingDirectory=/var/lib/mautrix-%i
+ExecStart=/opt/mautrix/%i/current/mautrix-%i -c config.yaml -r registration.yaml
+Restart=on-failure
+RestartSec=30s
+ReadWritePaths=/var/lib/mautrix-%i
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target
+
+### msgsync.service
+[Unit]
+Description=msgsync: archive every bridged message into /var/lib/msgsync/archive.sqlite
+After=tuwunel.service
+Requires=tuwunel.service
+
+[Service]
+Type=exec
+User=msgsync
+Group=msgsync
+Environment=MSG_STATE=/var/lib/msgsync
+ExecStart=/usr/local/bin/msgctl sync-loop
+Restart=always
+RestartSec=15s
+ReadWritePaths=/var/lib/msgsync
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
+
+### msgsend.service
+[Unit]
+Description=msgsend: send APPROVED outbox rows (no-op unless /etc/msgbridge/send-enabled exists)
+After=tuwunel.service
+
+[Service]
+Type=oneshot
+User=msgsync
+Group=msgsync
+Environment=MSG_STATE=/var/lib/msgsync
+ExecStart=/usr/local/bin/msgctl send-approved
+ReadWritePaths=/var/lib/msgsync
+NoNewPrivileges=yes
+ProtectSystem=strict
+
+### msgsend.timer
+[Unit]
+Description=Run msgsend every 2 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target

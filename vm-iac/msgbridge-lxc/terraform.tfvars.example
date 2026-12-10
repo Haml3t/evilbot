@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars and fill in real values.
+# terraform.tfvars is gitignored — never commit it.
+
+proxmox_api_token = "hermes-lxc@pve!lxc=<token-secret>"
+
+vm_id    = 830
+hostname = "msgbridge"
+
+cpu_cores    = 2
+memory_mb    = 3072
+disk_storage = "local-lvm"
+disk_size_gb = 32
+
+# Debian 13 is required (tuwunel .deb needs glibc >= 2.39). Check what evilbot has:
+#   ssh root@192.168.0.145 "pveam update && pveam available --section system | grep debian-13; pveam list local"
+# and download it once if missing:
+#   ssh root@192.168.0.145 "pveam download local debian-13-standard_13.1-2_amd64.tar.zst"
+template_file_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"
+
+# SSH public key for INITIAL root access only (replaced by the hermes user + hermes-grant).
+ssh_public_key = "ssh-ed25519 <your-public-key> your-label"

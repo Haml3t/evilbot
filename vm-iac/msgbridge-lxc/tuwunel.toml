@@ -1,0 +1,38 @@
+# /etc/tuwunel/tuwunel.toml on CT 830 msgbridge (tuwunel 2.1.x).
+# A private, loopback-only homeserver whose only job is to give the mautrix bridges somewhere
+# to put rooms. No federation, no public listener, no URL previews, no presence.
+# Section/key names checked against tuwunel-example.toml at v2.1.0. Re-check on major upgrades.
+
+[global]
+# Never federates, so the name only has to be unique and stable. CANNOT change without a DB wipe.
+server_name = "msgbridge.internal"
+database_path = "/var/lib/tuwunel"
+# Bridges drop their registration YAML here (install-msgbridge.sh copies them). Restart to reload.
+appservice_dir = "/etc/tuwunel/appservices"
+
+[global.http.listen]
+address = ["127.0.0.1"]
+port = 8008
+
+[global.federation]
+enable = false
+
+[global.federation.keys]
+trusted_servers = []
+
+[global.rooms]
+federate_by_default = false
+
+[global.registration]
+# ON only while install-msgbridge.sh creates the single `owner` account, then turned OFF
+# (the script rewrites this line and restarts). token_file is mode 600, owned by tuwunel.
+enable = true
+token_file = "/etc/tuwunel/registration_token"
+
+[global.registration.guests]
+enable = false
+
+[global.presence]
+allow_local = false
+allow_incoming = false
+allow_outgoing = false

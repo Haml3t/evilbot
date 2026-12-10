@@ -371,6 +371,39 @@ hosts:
       - "DHCP, not reserved on the router until the operator does it — same trap as logseq."
       - "pool_id is ForceNew — never change it on the applied module."
 
+  msgbridge:
+    kind: lxc
+    vmid: 830
+    status: planned              # IaC + RUNBOOK on branch feat/msgbridge-ct830; CT not created,
+                                 # no account paired. Set ip and drop this key once built.
+    role: messaging-bridges
+    ip: null                     # DHCP; fill in after apply and reserve on the router
+    addressing: dhcp
+    gateway: 192.168.0.1
+    unprivileged: true
+    ssh: { user: hermes, via: evilbot }
+    resources: { cores: 2, memory_mb: 3072, disk_gb: 32 }
+    template: debian-13          # tuwunel .deb needs glibc >= 2.39
+    services: [tuwunel, "mautrix@{gmessages,signal,whatsapp,meta,telegram}", msgsync, msgsend.timer]
+    endpoints: {}                # everything listens on 127.0.0.1 only; pairing via ssh -L (RUNBOOK)
+    service_account: hermes      # sudo = `-u msgsync msgctl` + restart mautrix@*/msgsync; else hermes-grant
+    pool: hermesbots
+    proxmox_token: hermes-lxc@pve!lxc
+    iac: vm-iac/msgbridge-lxc/
+    data: "PRIVATE MESSAGES. /var/lib/tuwunel (rooms+media), /var/lib/msgsync/archive.sqlite,
+           bridge sessions in /var/lib/mautrix-*. Nightly vzdump once 830 is in nightly-guests.
+           Never copy any of it into a repo."
+    traps:
+      - "Sending is off unless root creates /etc/msgbridge/send-enabled. Only the operator
+         decides that; never automate it."
+      - "History backfill happens once per login (Matrix can't insert into existing rooms).
+         Final bridge-overrides.yaml BEFORE pairing."
+      - "WhatsApp drops linked devices after ~14 days without the phone online; repeated
+         login/logout loops have gotten accounts flagged."
+      - "Google Messages: QR pairing is gone; Google-account cookie sessions from a normal browser
+         die in 1-2 h. Pair with mautrix-manager."
+      - "pool_id is ForceNew — never change it on the applied module."
+
   # --- External / personal machines -------------------------------------
   # DELIBERATELY NOT ENUMERATED HERE. This repo is public and documents
   # infrastructure only; the operator's personal desktop and laptops are not
