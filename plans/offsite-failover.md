@@ -73,7 +73,7 @@ on its own or someone pressed the button.
 |---|---|---|---|
 | T0.1 | AC BACK = Always On, plug-pull test | operator (in person) | host boots after plug-in |
 | T0.2 | Check/set guest `onboot` + order | operator (root cmd) | all critical guests up after reboot |
-| T0.3 | Buy UPS (evilbot + router) | operator | delivered by Dec 19 |
+| T0.3 | Buy UPS (evilbot + router) | operator | ordered 2026-12-14 (Amazon CP1500PFCLCD, $239.95), ETA Dec 17-18 |
 | T0.4 | NUT server + FSD + `upsdrvctl shutdown` | agent writes, operator installs | pull mains: clean shutdown, mains back: host boots |
 | T1.1 | Create VPS account + server, add to tailnet | operator | ssh works |
 | T1.2 | Provision standby: Hermes + Logseq CLI (idempotent install.sh) | agent | both run by hand |
@@ -89,4 +89,4 @@ Hard deadline: T2.1 passes by **Sat Dec 20**. Flight is Dec 22 06:00.
 1. VPS provider (cost vs stock vs US location).
 2. Hand-back: automatic or ask first? (Plan assumes ask.)
 3. Did the host self-boot after the Nov outages? (Decides urgency of T0.1.)
-4. One UPS now at $239.95 (watch target $195 never hit), or wait?
+4. ~~One UPS now or wait?~~ Resolved 2026-12-14: bought one at $239.95; the price watch continues for the second (desktop) unit only.
