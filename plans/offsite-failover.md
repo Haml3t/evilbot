@@ -74,7 +74,7 @@ on its own or someone pressed the button.
 | T0.1 | AC BACK = Always On, plug-pull test | operator (in person) | host boots after plug-in |
 | T0.2 | Check/set guest `onboot` + order | operator (root cmd) | all critical guests up after reboot |
 | T0.3 | Buy UPS (evilbot + router) | operator | ordered 2026-12-14 (Amazon CP1500PFCLCD, $239.95), ETA Dec 17-18 |
-| T0.4 | NUT server + FSD + `upsdrvctl shutdown` | agent writes, operator installs | pull mains: clean shutdown, mains back: host boots |
+| T0.4 | NUT server + FSD + `upsdrvctl shutdown` | agent writes, operator installs | pull mains: clean shutdown, mains back: host boots. Written 2026-12-14: `proxmox-host/ups/` (install-nut.sh + README test) |
 | T1.1 | Create VPS account + server, add to tailnet | operator | ssh works |
 | T1.2 | Provision standby: Hermes + Logseq CLI (idempotent install.sh) | agent | both run by hand |
 | T1.3 | State sync hermesbot -> standby (rsync, 15 min) | agent | standby state < 20 min old |
