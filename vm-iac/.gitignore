@@ -17,3 +17,4 @@
 # OS/editor junk
 .DS_Store
 *.swp
+**/plan.out
