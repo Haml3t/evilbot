@@ -379,7 +379,10 @@ hosts:
     ip: 192.168.0.59             # DHCP (MAC bc:24:11:14:b3:c9); reserve on the router
     addressing: dhcp
     unprivileged: true
-    ssh: { user: root, via: evilbot }   # root key until the fleet hermes-user treatment
+    ssh: { user: hermes, via: evilbot }
+    service_account: hermes      # non-root since 2026-12-21; standing sudo = install-immich,
+                                  # docker ps/logs, docker compose (/opt/immich) ps/restart;
+                                  # else hermes-grant. root key removed; recovery = pct enter 840
     resources: { cores: 4, memory_mb: 6144, disk_gb: 96 }
     services: [docker, immich-server, immich-machine-learning, postgres (vectorchord), valkey]
     endpoints:

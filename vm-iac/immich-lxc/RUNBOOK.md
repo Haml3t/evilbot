@@ -56,7 +56,18 @@ Port: `2283/tcp` (web UI + API + phone app), LAN `http://192.168.0.59:2283`.
 3. `scp install-immich.sh root@<ip>:/usr/local/sbin/install-immich && ssh root@<ip> install-immich`.
 4. Open `http://<ip>:2283`, create the admin account (David, his own password).
 5. Bind mounts above (root@pam), then add External Libraries in Administration > External Libraries.
-6. Fleet treatment: hermes user + hermes-grant, then remove the root key (as for every guest).
+6. Fleet treatment (done 2026-12-21): `sudo` + user `hermes` (pubkey only, password locked),
+   `fleet/install-hermes-grant.sh`, systemd-logind masked, and the standing allowlist
+   `/etc/sudoers.d/hermes` (audit `Defaults:hermes` block from `fleet/grant-hermes-sudo.sh`):
+   ```
+   hermes ALL=(root) NOPASSWD: /usr/local/sbin/install-immich, \
+     /usr/bin/docker ps, /usr/bin/docker ps *, /usr/bin/docker logs *, \
+     /usr/bin/docker compose --project-directory /opt/immich ps, \
+     /usr/bin/docker compose --project-directory /opt/immich restart, \
+     /usr/bin/docker compose --project-directory /opt/immich restart *
+   ```
+   `/root/.ssh/authorized_keys` is empty. Recovery is `pct enter 840` on evilbot. sudo resets the
+   environment, so a version bump (`IMMICH_VERSION=...`) or Tailscale install needs `hermes-grant`.
 
 Terraform ignores `mount_point` (lifecycle) because the bind mounts are root@pam `pct set`
 changes; without it, `terraform apply` would strip them.
