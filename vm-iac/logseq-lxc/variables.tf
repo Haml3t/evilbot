@@ -19,13 +19,13 @@ variable "hostname" {
 variable "cpu_cores" {
   description = "Number of CPU cores"
   type        = number
-  default     = 2
+  default     = 4
 }
 
 variable "memory_mb" {
-  description = "RAM in MB — Node CLI + db-worker-node for one graph; 2 GB is ample"
+  description = "RAM in MB — Node CLI + db-worker-node; 6 GB: full-graph sqlite imports (sandbox copy) + bulk writes; matches live CT 810 (4 cores, 6 GB)"
   type        = number
-  default     = 2048
+  default     = 6144
 }
 
 variable "disk_storage" {
