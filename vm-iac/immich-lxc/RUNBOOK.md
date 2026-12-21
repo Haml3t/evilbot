@@ -25,7 +25,7 @@ Status: CT created with Terraform (2026-12-20), Immich v4.0.0 installed by `inst
 - **NAS content read-only.** Existing NAS photos are added as External Libraries through
   read-only bind mounts (root@pam only, the hermes-lxc token can't add host paths):
   ```
-  pct set 840 -mp0 /tank/media/private/phone_content,mp=/mnt/nas/phone_content,ro=1 \
+  pct set 840 -mp0 /tank/private/phone_content,mp=/mnt/nas/phone_content,ro=1 \
               -mp1 /tank/media/Photos,mp=/mnt/nas/Photos,ro=1
   pct reboot 840
   ```
@@ -57,3 +57,6 @@ Port: `2283/tcp` (web UI + API + phone app), LAN `http://192.168.0.59:2283`.
 4. Open `http://<ip>:2283`, create the admin account (David, his own password).
 5. Bind mounts above (root@pam), then add External Libraries in Administration > External Libraries.
 6. Fleet treatment: hermes user + hermes-grant, then remove the root key (as for every guest).
+
+Terraform ignores `mount_point` (lifecycle) because the bind mounts are root@pam `pct set`
+changes; without it, `terraform apply` would strip them.

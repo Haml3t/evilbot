@@ -55,6 +55,12 @@ resource "proxmox_virtual_environment_container" "immich" {
     type             = "debian"
   }
 
+  # Read-only NAS bind mounts (mp0..) are added by root@pam with `pct set` (the API token
+  # can't set host paths), so Terraform must not try to remove them. See RUNBOOK.
+  lifecycle {
+    ignore_changes = [mount_point]
+  }
+
   initialization {
     hostname = var.hostname
 
