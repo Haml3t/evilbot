@@ -303,6 +303,25 @@ hosts:
       - "Node 26 needs libatomic1; node-pty needs build-essential. Missing either
          makes the vendor installer fail with a misleading message."
 
+  logseq-jose:
+    kind: lxc
+    vmid: 811
+    role: pkm-sync (guest user's graph)
+    ip: 192.168.0.234
+    addressing: dhcp
+    gateway: 192.168.0.1
+    unprivileged: true
+    ssh: { user: hermes, via: evilbot }
+    resources: { cores: 2, memory_mb: 3072, disk_gb: 16 }
+    services: [logseq-sync, logseq-backup.timer]
+    service_account: hermes      # same standing sudo as CT 810
+    pool: hermesbots
+    proxmox_token: hermes-lxc@pve!lxc
+    iac: vm-iac/logseq-jose-lxc/
+    access: "Second key in ~hermes/.ssh/authorized_keys is the guest agent's sandbox user on hermesbot
+             (from= hermesbot only, no forwarding). That sandbox has NO key for CT 810."
+    data: "Guest's own Logseq account + graph (hlidskjalf-starter core). Separate Logseq login from CT 810."
+
   logseq:
     kind: lxc
     vmid: 810
