@@ -22,6 +22,12 @@ Status: CT created with Terraform (2026-12-20), Immich v4.0.0 installed by `inst
 - **Uploads and DB on local-lvm (NVMe), 96 GB.** Postgres must not live on a network share.
   Phone-app uploads during the evaluation land in `/opt/immich/library`. Before the full Google
   Takeout import (~536 GB), either grow the disk or move `UPLOAD_LOCATION` to a tank bind mount.
+  **Planned (Logseq task 183737):** `move-uploads-to-nas.sh` moves uploads to
+  `/tank/private/phone_content/immich-upload` (host uid 100000, read-write `mp2` at
+  `/mnt/nas/immich-upload`), so phone uploads live inside the one by-year phone tree.
+  Run `bash move-uploads-to-nas.sh host` as root on evilbot, then `sudo bash move-uploads-to-nas.sh ct`
+  inside the CT during the grant window it opens. The External Library on `/mnt/nas/phone_content`
+  must exclude `**/immich-upload/**`.
 - **NAS content read-only.** Existing NAS photos are added as External Libraries through
   read-only bind mounts (root@pam only, the hermes-lxc token can't add host paths):
   ```
