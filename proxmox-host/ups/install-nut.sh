@@ -88,6 +88,12 @@ say "scripts -> $D/usr/local/sbin"
 install -d "$D/usr/local/sbin"
 install -m 0755 "$HERE/bin/ups-notify.sh"   "$D/usr/local/sbin/ups-notify.sh"
 install -m 0755 "$HERE/bin/ups-shutdown.sh" "$D/usr/local/sbin/ups-shutdown.sh"
+# upsmon runs NOTIFYCMD as the unprivileged nut user, so the Telegram creds must be
+# group-readable by nut (they were root-only 0600; first real ONBATT on 2026-12-22
+# logged "missing/unreadable /etc/zfs-alert.env" and sent nothing).
+if [ -f "$D/etc/zfs-alert.env" ] && [ -z "${SKIP_SYSTEMD:-}" ]; then
+  chgrp nut "$D/etc/zfs-alert.env" && chmod 0640 "$D/etc/zfs-alert.env"
+fi
 if [ ! -x "$D/usr/local/bin/notify-telegram.sh" ]; then
   echo "note: $D/usr/local/bin/notify-telegram.sh missing: UPS alerts will only go to syslog"
   echo "      (install it from proxmox-host/monitoring/bin/)"
