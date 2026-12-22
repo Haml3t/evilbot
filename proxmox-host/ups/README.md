@@ -1,6 +1,6 @@
 # evilbot UPS: NUT with outlet-cycle shutdown
 
-CyberPower CP1500PFCLCD (USB HID, `0764:0501`) feeding evilbot + the modem/router.
+CyberPower CP1500PFCLCD (USB HID, `0764:0601`; seen on the host 2026-12-22) feeding evilbot + the modem/router.
 Plan: `plans/offsite-failover.md` T0.4.
 
 ## What happens on a power cut

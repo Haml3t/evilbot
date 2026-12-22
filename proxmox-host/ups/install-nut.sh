@@ -26,11 +26,11 @@ if [ -z "$D" ] && [ "$(id -u)" -ne 0 ]; then
   echo "run as root on evilbot" >&2; exit 1
 fi
 
-# The CP1500PFCLCD enumerates as 0764:0501. Refuse to enable a driver for a UPS that
+# The UPS on evilbot enumerates as 0764:0601 (older CP1500PFCLCD units: 0501). Refuse to enable a driver for a UPS that
 # isn't there (the driver would just crash-loop) unless --no-ups.
 if [ -z "${SKIP_SYSTEMD:-}" ] && [ "$NO_UPS" -eq 0 ]; then
-  if ! lsusb -d 0764:0501 >/dev/null 2>&1; then
-    echo "CyberPower UPS (USB 0764:0501) not found. Plug in its USB cable, or re-run with --no-ups." >&2
+  if ! lsusb -d 0764:0601 >/dev/null 2>&1; then
+    echo "CyberPower UPS (USB 0764:0601) not found. Plug in its USB cable, or re-run with --no-ups." >&2
     exit 1
   fi
 fi
