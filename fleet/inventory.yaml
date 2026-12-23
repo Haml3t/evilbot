@@ -371,6 +371,28 @@ hosts:
       - "DHCP, not reserved on the router until the operator does it — same trap as logseq."
       - "pool_id is ForceNew — never change it on the applied module."
 
+  immich:
+    kind: lxc
+    vmid: 840
+    status: evaluation           # created 2026-12-20; running Immich next to Google Photos
+    role: photo-library
+    ip: 192.168.0.59             # DHCP (MAC bc:24:11:14:b3:c9); reserve on the router
+    addressing: dhcp
+    unprivileged: true
+    ssh: { user: hermes, via: evilbot }
+    service_account: hermes      # non-root since 2026-12-21; standing sudo = install-immich,
+                                  # docker ps/logs, docker compose (/opt/immich) ps/restart;
+                                  # else hermes-grant. root key removed; recovery = pct enter 840
+    resources: { cores: 4, memory_mb: 6144, disk_gb: 96 }
+    services: [docker, immich-server, immich-machine-learning, postgres (vectorchord), valkey]
+    endpoints:
+      http: "http://192.168.0.59:2283"
+    iac: vm-iac/immich-lxc/
+    traps:
+      - "Postgres + uploads on local-lvm (96 GB). Grow the disk or move UPLOAD_LOCATION to a
+         tank bind mount before importing the Google Takeout (~536 GB)."
+      - "NAS photo folders come in as read-only bind mounts (root@pam: pct set 840 -mpN ...,ro=1)."
+
   # --- External / personal machines -------------------------------------
   # DELIBERATELY NOT ENUMERATED HERE. This repo is public and documents
   # infrastructure only; the operator's personal desktop and laptops are not
