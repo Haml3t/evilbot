@@ -1,0 +1,34 @@
+#!/bin/sh
+# Keep a repo's main branch + tags identical on GitHub and Radicle.
+# usage: rad-mirror <repo-dir>   (needs remotes "github" and "rad")
+# Pulls merges made on GitHub, then pushes to both. Fast-forward only: never forces.
+# The Radicle node runs only while there is something to push (home data cap: an always-on
+# node pulled ~9 MB in 4 min); public seeds keep the repo online in between.
+# RAD_MIRROR_OFFLINE=1 skips the node (rehearsals).
+set -eu
+export PATH="$HOME/.local/bin:$HOME/.radicle/bin:$HOME/.local/opt/radicle-deps/bin:/usr/bin:/bin" RAD_PASSPHRASE=""
+cd "$1"
+for r in github rad; do git remote get-url "$r" >/dev/null || { echo "rad-mirror: missing remote $r" >&2; exit 2; }; done
+[ "$(git symbolic-ref --short HEAD)" = main ] || { echo "rad-mirror: not on main" >&2; exit 2; }
+pending="$(git rev-parse --git-dir)/rad-mirror-pending"
+# use the push URL: on Radicle, tags live in our own namespace, not in the canonical view
+refs() { git ls-remote "$(git remote get-url --push "$1")" | grep -E 'refs/(heads/main|tags/)' | grep -vF '^{}' | sort; }
+git fetch -q --tags github
+if git rev-parse -q --verify refs/remotes/github/main >/dev/null; then
+  if ! git merge-base --is-ancestor github/main main; then git merge -q --ff-only github/main; fi
+fi
+h=$(git rev-parse main)
+git push -q github main --tags
+if [ "$(refs github)" = "$(refs rad)" ] && [ ! -e "$pending" ]; then echo "ok $h (no change)"; exit 0; fi
+touch "$pending"   # cleared only after seeds confirm, so a failed sync is retried next run
+if [ -z "${RAD_MIRROR_OFFLINE:-}" ] && ! rad node status 2>/dev/null | grep -q "Node is running"; then
+  rad node start </dev/null >/dev/null
+  trap 'rad node stop >/dev/null 2>&1 || true' EXIT
+  i=0; until rad node status 2>/dev/null | grep -q '✓.*↗'; do
+    i=$((i+1)); [ $i -lt 30 ] || { echo "rad-mirror: node found no peers" >&2; exit 1; }; sleep 2; done
+fi
+git push -q rad main --tags
+[ "$(refs github)" = "$(refs rad)" ] || { echo "rad-mirror: MISMATCH github vs rad" >&2; exit 1; }
+if [ -z "${RAD_MIRROR_OFFLINE:-}" ]; then rad sync --announce --timeout 120 </dev/null || { echo "rad-mirror: seeds did not confirm" >&2; exit 1; }; fi
+rm -f "$pending"
+echo "ok $h (pushed)"

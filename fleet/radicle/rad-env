@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run a command with Radicle + the newer git/openssh it needs (host Debian 12 versions are too old).
+# usage: rad-env rad node status | rad-env git push rad main
+export PATH="$HOME/.radicle/bin:$HOME/.local/opt/radicle-deps/bin:$PATH"
+exec "$@"
