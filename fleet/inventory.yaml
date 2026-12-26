@@ -150,7 +150,7 @@ hosts:
       zfs_pool: tank
       raw_capacity_tb: 22
       layout: raidz1
-    services: [proxmox-ve, comfyui, nomad-agent, zed, smartd, restic-offsite]
+    services: [proxmox-ve, comfyui, nomad-agent, zed, smartd, restic-offsite, tei-reranker]  # tei-reranker: inference/tei-reranker (planned, Hindsight recall on the 3070)
     web_ui: "https://192.168.0.145:8006"
     traps:
       - "NON-ECC RAM, mismatched sticks. Silently corrupted a ZFS block 2026-08-01.

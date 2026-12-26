@@ -1,0 +1,35 @@
+# GPU reranker for the Hindsight memory server (CT 800).
+# Runs on the evilbot Proxmox host, on the RTX 3070, and replaces Hindsight's
+# in-process CPU cross-encoder (reranking was 95-98% of every recall: 4.5-15.6 s
+# per query on 3 CPU cores). Same model as the CPU path, so ranking is unchanged.
+#
+# Deploy to: /opt/tei-reranker/compose.yaml on evilbot, then
+#   docker compose -f /opt/tei-reranker/compose.yaml up -d
+# Hindsight side: see README.md (two env lines + force-recreate on CT 800).
+services:
+  tei-reranker:
+    # Ampere (sm_86) build. Pinned by digest; bump deliberately.
+    image: ghcr.io/huggingface/text-embeddings-inference:86-1.9.3@sha256:a7d82dfef16c3bf1a95e93f5b226f358312512dbb0d585b48c3cf886f9d470a9
+    container_name: tei-reranker
+    restart: unless-stopped
+    runtime: nvidia
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+    command:
+      - --model-id
+      - cross-encoder/ms-marco-MiniLM-L-6-v2
+      - --auto-truncate
+      # Hindsight sends rerank batches of up to 128 texts (RERANKER_TEI_BATCH_SIZE
+      # default); TEI's default client batch cap is 32 and would reject them.
+      - --max-client-batch-size
+      - "512"
+    ports:
+      # LAN only (CT 800 = 192.168.0.128 calls it). No auth, same as ollama :11434.
+      - "8081:80"
+    volumes:
+      - tei-reranker-cache:/data   # model weights (~90 MB), survives recreate
+    security_opt:
+      - no-new-privileges
+
+volumes:
+  tei-reranker-cache:
