@@ -14,7 +14,8 @@
 - **Web UI / API:** `http://192.168.0.196:8096`
 - **HTTPS:** `https://192.168.0.196:8920` (self-signed cert)
 - Installed via official Jellyfin Debian repo (`repo.jellyfin.org`)
-- Version: Jellyfin 10.11.8
+- Version: Jellyfin 10.11.11 (upgraded from 10.11.8 on 2026-12-09 for the Playback Reporting plugin; apt candidate is 12.x, so pin the version on install: `apt-get install jellyfin=10.11.11+deb12 jellyfin-server=10.11.11+deb12 jellyfin-web=10.11.11+deb12`)
+- Plugins: Playback Reporting 17.0.0.0 (time tracking source: per-play title/client/duration in data/playback_reporting.db). Pre-upgrade backup: /var/lib/jellyfin-backup-202612090054 on the CT.
 - Runs as: `jellyfin` system user
 - Service: `jellyfin.service` (enabled, starts on boot)
 

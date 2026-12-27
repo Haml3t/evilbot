@@ -303,6 +303,44 @@ hosts:
       - "Node 26 needs libatomic1; node-pty needs build-essential. Missing either
          makes the vendor installer fail with a misleading message."
 
+  hindsight:
+    kind: lxc
+    vmid: 800
+    role: memory
+    ip: 192.168.0.128
+    addressing: dhcp
+    gateway: 192.168.0.1
+    unprivileged: true
+    ssh: { user: hermes, via: evilbot }
+    resources: { cores: 3, memory_mb: 6144, disk_gb: 24 }
+    services: [docker, hindsight]
+    service_account: hermes      # non-root, hermes-grant for anything beyond
+                                  # the docker-ps/logs/restart allowlist
+    pool: hermesbots
+    proxmox_token: hermes-lxc@pve!lxc   # scoped to /pool/hermesbots + /storage/local-lvm
+    iac: vm-iac/hindsight-lxc/
+    plan: vm-iac/hindsight-lxc/RUNBOOK.md
+    data: "docker volume hindsight-data; vmid 800 is in the nightly vzdump job (2026-11-03).
+           The memory bank cannot be rebuilt from anything else if lost."
+    traps:
+      - "pool_id is ForceNew — see inferbot/opsbot. Never add/change it on an
+         already-applied module; it plans a destroy."
+      - "DHCP, not static, and not yet reserved on the router. If the lease
+         moves, Hermes silently stops reaching its memory (no error) because
+         the plugin config hardcodes this IP."
+      - "No `tags` and no `keyctl` feature on the LXC — both are checked at
+         /vms/<vmid> ignoring pool rights (tags) or are root@pam-only
+         (keyctl), so the pool-scoped Terraform token can't set them."
+      - "Bridge access (vmbr0) needed PVESDNUser granted explicitly on the
+         token, even with no SDN zone configured — PVE checks SDN.Use on
+         plain bridges too."
+      - "LLM for retain/reflect calls out to Nous Portal (gpt-oss-20b);
+         recall/embeddings/reranking are fully local. No LAN auth bypass:
+         both :8888 (API) and :9999 (dashboard) require keys, generated on
+         the container and never stored in this repo."
+      - "No Tailscale — the LXC has no /dev/net/tun, so it's LAN-only. Other
+         Hermes instances (laptops) can't reach it off-LAN."
+
   logseq-jose:
     kind: lxc
     vmid: 811
@@ -331,7 +369,7 @@ hosts:
     gateway: 192.168.0.1
     unprivileged: true
     ssh: { user: hermes, via: evilbot }
-    resources: { cores: 2, memory_mb: 2048, disk_gb: 12 }
+    resources: { cores: 2, memory_mb: 2048, disk_gb: 40 }
     services: [logseq-sync, logseq-backup.timer]
     service_account: hermes      # non-root; standing sudo = logseq-sync start/stop/restart,
                                   # logseq-backup start, install-logseq-cli <ver>; else hermes-grant
@@ -340,7 +378,7 @@ hosts:
     iac: vm-iac/logseq-lxc/
     plan: vm-iac/logseq-lxc/RUNBOOK.md
     data: "~hermes/logseq/graphs — synced copy of the operator's Logseq DB graph (Logseq cloud
-           is the source of truth). Hourly CLI snapshots x72 on-box + nightly vzdump (vmid 810
+           is the source of truth). CLI snapshots on-box (auto 12h hourly + 2d 8-hourly, prewrite 12h, manual 24h, low-disk guard) + nightly vzdump (vmid 810
            added to nightly-guests 2026-10-27)."
     traps:
       - "CLI is extracted from the DESKTOP release (app.asar); npm @logseq/cli is the old
@@ -355,6 +393,39 @@ hosts:
          desktop, then graph remove + sync download again."
       - "No MCP in the CLI as of 2.0.2 — Hermes uses `ssh logseq logseq ...`."
       - "DHCP, not reserved on the router — same trap as hindsight."
+      - "pool_id is ForceNew — never change it on the applied module."
+
+  aw-hub:
+    kind: lxc
+    vmid: 820
+    status: planned              # IaC + RUNBOOK merged; CT not yet created. Set ip and drop
+                                 # this key once `terraform apply` + bootstrap are done.
+    role: time-tracking-hub
+    ip: null                     # DHCP; fill in after apply and reserve on the router
+    addressing: dhcp
+    gateway: 192.168.0.1
+    unprivileged: true
+    ssh: { user: hermes, via: evilbot }
+    resources: { cores: 2, memory_mb: 1024, disk_gb: 16 }
+    services: [syncthing@hermes, aw-server, aw-sync-pull.timer]
+    endpoints:
+      http: "http://<aw-hub-ip>:5600"   # aw-server-rust REST; Bearer API key on all /api/* but /api/0/info
+    service_account: hermes      # standing sudo = restart aw-server/syncthing@hermes, start
+                                  # aw-sync-pull, install-aw <ver>; else hermes-grant
+    pool: hermesbots
+    proxmox_token: hermes-lxc@pve!lxc
+    iac: vm-iac/aw-hub-lxc/
+    plan: plans/aw-hub.md
+    data: "~hermes/.local/share/activitywatch/aw-server-rust/sqlite.db (merged -synced-from-
+           buckets) + ~hermes/ActivityWatchSync (Syncthing, receive-only). Devices are the origin;
+           nightly vzdump once 820 is added to nightly-guests."
+    traps:
+      - "aw-sync daemon / `sync --mode pull` never pull the 3-level {hostname}/{device_id}
+         layout the phone writes (aw-server-rust#682). The timer runs BARE `aw-sync sync`;
+         do not 'simplify' it to the daemon until #682 is fixed."
+      - "API key lives in ~hermes/.config/activitywatch/aw-server-rust/config.toml (600).
+         Never copy it into this repo."
+      - "DHCP, not reserved on the router until the operator does it — same trap as logseq."
       - "pool_id is ForceNew — never change it on the applied module."
 
   # --- External / personal machines -------------------------------------

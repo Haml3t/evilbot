@@ -21,7 +21,7 @@ WantedBy=multi-user.target
 
 ### logseq-backup.service
 [Unit]
-Description=Hourly Logseq graph snapshot (keep 72)
+Description=Hourly Logseq graph snapshot (auto 12h hourly + 2d at 8h, prewrite 12h, manual 24h, disk guard)
 
 [Service]
 Type=oneshot
