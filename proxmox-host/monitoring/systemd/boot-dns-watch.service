@@ -1,0 +1,11 @@
+[Unit]
+Description=Check DNS works after boot; log evidence, repair, reboot once (see boot-dns-watch.sh)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/boot-dns-watch.sh
+
+[Install]
+WantedBy=multi-user.target

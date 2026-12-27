@@ -18,6 +18,8 @@ bin/                     scripts installed to /usr/local/bin on evilbot
   zfs-health-check.sh      daily: pool health, early SMART wear, capacity
   host-health-check.sh     daily: critical guests running + failed systemd units
   health-heartbeat.sh      weekly proof-of-life ("monitoring is alive")
+  boot-dns-watch.sh        once per boot: DNS works? logs evidence (tag boot-dns),
+                           flushes udp/53 conntrack, alerts, reboots once if raw IPs work
   zfs-scrub-guarded.sh     monthly scrub, auto-skips while degraded/resilvering
   heartbeat-push.sh        pushes a liveness heartbeat to the opsbot watchdog
 zed.d/                   ZFS Event Daemon zedlets → /etc/zfs/zed.d (run beside stock email)

@@ -1,0 +1,33 @@
+# /etc/nut/upsmon.conf on evilbot. Template: install-nut.sh replaces @UPSMON_PASSWORD@
+# with the generated secret (also written to upsd.users; neither is in git).
+
+MONITOR cp1500@localhost 1 upsmon @UPSMON_PASSWORD@ primary
+MINSUPPLIES 1
+
+# Stops guests (bounded), alerts, then halts the host. See bin/ups-shutdown.sh.
+SHUTDOWNCMD "/usr/local/sbin/ups-shutdown.sh"
+NOTIFYCMD /usr/local/sbin/ups-notify.sh
+
+POLLFREQ 5
+POLLFREQALERT 5
+HOSTSYNC 15
+DEADTIME 25
+FINALDELAY 5
+
+# upsmon writes this flag when it starts a power-fail shutdown; the systemd
+# shutdown hook (nutshutdown) sees it and runs `upsdrvctl shutdown` = outlet cycle.
+POWERDOWNFLAG /etc/killpower
+
+RBWARNTIME 43200
+NOCOMMWARNTIME 300
+
+NOTIFYFLAG ONLINE   SYSLOG+EXEC
+NOTIFYFLAG ONBATT   SYSLOG+EXEC
+NOTIFYFLAG LOWBATT  SYSLOG+EXEC
+NOTIFYFLAG FSD      SYSLOG+EXEC
+NOTIFYFLAG COMMOK   SYSLOG+EXEC
+NOTIFYFLAG COMMBAD  SYSLOG+EXEC
+NOTIFYFLAG SHUTDOWN SYSLOG+EXEC
+NOTIFYFLAG REPLBATT SYSLOG+EXEC
+NOTIFYFLAG NOCOMM   SYSLOG+EXEC
+NOTIFYFLAG NOPARENT SYSLOG
