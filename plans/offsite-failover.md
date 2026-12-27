@@ -66,6 +66,15 @@ on its own or someone pressed the button.
   no LAN hosts. Telegram, Logseq, web research, crons that only need the internet
   keep working.
 
+### 3b. On-demand variant (proposed 2026-12-27, awaiting operator decision)
+- Watcher: scheduled Cloudflare Worker (receives heartbeats, holds the lease, alerts).
+- State: encrypted restic repo on R2, every 15 min.
+- After 20 min of silence the Worker creates the VPS from a saved image; it restores
+  state, takes the lease and starts. Destroyed after hand-back.
+- Vultr bills stopped servers, so destroy/recreate rather than power off. AWS EC2 does
+  not bill compute while stopped (disk only): the fallback option.
+- Build and drill on the always-on VPS first, then image it and destroy it.
+
 ### 4. Off-site copies
 - The standby itself is the off-site copy of agent state.
 - Add CT 810 hourly graph snapshots (latest only) to the restic -> B2 leg.
