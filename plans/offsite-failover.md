@@ -4,7 +4,8 @@ Goal: if evilbot loses power or hangs while nobody is home (first window:
 Dec 22 - Jan 3), the agent and the knowledge-graph automation keep running from a
 cloud standby, the operator is told, and evilbot comes back by itself when power does.
 
-Status: PLAN (2026-12-08). Nothing built yet.
+Status (2026-12-27): section 1 (power) done and tested 2026-12-22. The cloud standby is
+not built; it waits on the VPS (T1.1).
 
 ## What actually breaks today when evilbot dies
 
@@ -41,12 +42,14 @@ on its own or someone pressed the button.
   Bot API directly if it goes stale > 20 min.
 
 ### 3. Cloud standby (one small VM)
-- One VPS, 4 vCPU / 8 GB (Hetzner CX33-class ~EUR 9/mo where in stock; otherwise a
-  4 GB DigitalOcean droplet ~$24/mo). Joins the tailnet. Location doesn't matter:
+- One VPS. Recommended 2026-12-27: Vultr Atlanta, 2 vCPU / 4 GB / 80 GB, $20/mo, billed
+  hourly. Hetzner CX33 and OVH VPS-2 (both 8 GB, ~$10/mo) are sold out for Linux. 4 GB is
+  tight (gateway ~0.9 GB + Logseq worker ~1.4 GB): add swap, limit parallel jobs,
+  resize to 8 GB if needed. Joins the tailnet. Location doesn't matter:
   Telegram and Logseq cloud are both remote anyway.
 - **Hermes, warm standby**: same Hermes version installed; hermesbot pushes
   `~/.hermes` (config, skills, memories, cron, scripts, state, auth) every 15 min via
-  rsync over the tailnet, excluding caches and the 670 MB session db (weekly).
+  rsync over the tailnet, excluding caches and the 2.3 GB session db (weekly).
   Gateway **installed but stopped**.
 - **Logseq, warm standby**: second headless sync client (same install as CT 810's
   runbook), synced continuously so it's current, crons **disabled**.
@@ -83,10 +86,10 @@ on its own or someone pressed the button.
 | T2.1 | Drill: stop hermesbot + CT 810 for 30 min | both, before Dec 20 | failover, Telegram replies, hand-back clean |
 | T2.2 | Graph snapshot to B2 | agent writes, operator installs | snapshot listed in B2 |
 
-Hard deadline: T2.1 passes by **Sat Dec 20**. Flight is Dec 22 06:00.
+The original T2.1 deadline (Dec 20) passed without a VPS. New target: drill by Dec 30.
 
 ## Open questions
-1. VPS provider (cost vs stock vs US location).
+1. VPS provider: Vultr recommended 2026-12-27, operator to confirm by creating it.
 2. Hand-back: automatic or ask first? (Plan assumes ask.)
 3. Did the host self-boot after the Nov outages? (Decides urgency of T0.1.)
 4. ~~One UPS now or wait?~~ Resolved 2026-12-14: bought one at $239.95; the price watch continues for the second (desktop) unit only.
