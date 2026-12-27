@@ -303,6 +303,63 @@ hosts:
       - "Node 26 needs libatomic1; node-pty needs build-essential. Missing either
          makes the vendor installer fail with a misleading message."
 
+  hindsight:
+    kind: lxc
+    vmid: 800
+    role: memory
+    ip: 192.168.0.128
+    addressing: dhcp
+    gateway: 192.168.0.1
+    unprivileged: true
+    ssh: { user: hermes, via: evilbot }
+    resources: { cores: 3, memory_mb: 6144, disk_gb: 24 }
+    services: [docker, hindsight]
+    service_account: hermes      # non-root, hermes-grant for anything beyond
+                                  # the docker-ps/logs/restart allowlist
+    pool: hermesbots
+    proxmox_token: hermes-lxc@pve!lxc   # scoped to /pool/hermesbots + /storage/local-lvm
+    iac: vm-iac/hindsight-lxc/
+    plan: vm-iac/hindsight-lxc/RUNBOOK.md
+    data: "docker volume hindsight-data; vmid 800 is in the nightly vzdump job (2026-11-03).
+           The memory bank cannot be rebuilt from anything else if lost."
+    traps:
+      - "pool_id is ForceNew — see inferbot/opsbot. Never add/change it on an
+         already-applied module; it plans a destroy."
+      - "DHCP, not static, and not yet reserved on the router. If the lease
+         moves, Hermes silently stops reaching its memory (no error) because
+         the plugin config hardcodes this IP."
+      - "No `tags` and no `keyctl` feature on the LXC — both are checked at
+         /vms/<vmid> ignoring pool rights (tags) or are root@pam-only
+         (keyctl), so the pool-scoped Terraform token can't set them."
+      - "Bridge access (vmbr0) needed PVESDNUser granted explicitly on the
+         token, even with no SDN zone configured — PVE checks SDN.Use on
+         plain bridges too."
+      - "LLM for retain/reflect calls out to Nous Portal (gpt-oss-20b);
+         recall/embeddings/reranking are fully local. No LAN auth bypass:
+         both :8888 (API) and :9999 (dashboard) require keys, generated on
+         the container and never stored in this repo."
+      - "No Tailscale — the LXC has no /dev/net/tun, so it's LAN-only. Other
+         Hermes instances (laptops) can't reach it off-LAN."
+
+  logseq-jose:
+    kind: lxc
+    vmid: 811
+    role: pkm-sync (guest user's graph)
+    ip: 192.168.0.234
+    addressing: dhcp
+    gateway: 192.168.0.1
+    unprivileged: true
+    ssh: { user: hermes, via: evilbot }
+    resources: { cores: 2, memory_mb: 3072, disk_gb: 16 }
+    services: [logseq-sync, logseq-backup.timer]
+    service_account: hermes      # same standing sudo as CT 810
+    pool: hermesbots
+    proxmox_token: hermes-lxc@pve!lxc
+    iac: vm-iac/logseq-jose-lxc/
+    access: "Second key in ~hermes/.ssh/authorized_keys is the guest agent's sandbox user on hermesbot
+             (from= hermesbot only, no forwarding). That sandbox has NO key for CT 810."
+    data: "Guest's own Logseq account + graph (hlidskjalf-starter core). Separate Logseq login from CT 810."
+
   logseq:
     kind: lxc
     vmid: 810
