@@ -1,6 +1,7 @@
 # Proxmox container firewall for inferbot (vmid 500)
 # Deploy to: /etc/pve/firewall/500.fw on evilbot
 # Apply with: pve-firewall restart
+# The Nomad port rules are also enforced inside the guest: inference/nomad/nomad-guard.nft
 #
 # Security model: inferbot is an HTTP-only routing proxy.
 # It has no SSH keys to other machines and no elevated privileges.

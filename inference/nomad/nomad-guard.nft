@@ -1,0 +1,15 @@
+# Limits Nomad (4646-4648) to loopback and the two GPU nodes, IPv4 only.
+# Same policy as proxmox-host/firewall/500-inferbot.fw, enforced in the guest.
+# Deploy to: /etc/nftables.d/nomad-guard.nft on inferbot
+table inet nomad_guard
+delete table inet nomad_guard
+table inet nomad_guard {
+	chain input {
+		type filter hook input priority -10; policy accept;
+		iifname "lo" accept
+		ip saddr { 192.168.0.145, 192.168.0.12 } tcp dport 4646-4648 accept
+		ip saddr { 192.168.0.145, 192.168.0.12 } udp dport 4648 accept
+		tcp dport 4646-4648 counter drop
+		udp dport 4648 counter drop
+	}
+}
