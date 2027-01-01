@@ -75,6 +75,14 @@ on its own or someone pressed the button.
   not bill compute while stopped (disk only): the fallback option.
 - Build and drill on the always-on VPS first, then image it and destroy it.
 
+### 3c. Mini PC at a friend's house (option, 2027-01-01)
+- Always-on box replaces the VPS; the Worker still holds the lease, so a network split
+  cannot start two gateways. Outbound Tailscale only, no router changes.
+- Needs 8 GB RAM minimum (16 preferred), SSD, Ethernet, power-on after outage.
+- Encrypt the disk (host has physical access) with TPM or remote unlock.
+- Prefer a friend in another city: a local one can share the same storm outage.
+- Not a cost win over 3b; gains are faster takeover, more RAM, off-site backup.
+
 ### 4. Off-site copies
 - The standby itself is the off-site copy of agent state.
 - Add CT 810 hourly graph snapshots (latest only) to the restic -> B2 leg.
